@@ -1,5 +1,5 @@
 import { useApp } from '../../hooks/AppContext';
-import { interns, getTasksByIntern, getFeedbacksByIntern, getAverageRating, getCompletionRate } from '../../data/mockData';
+import { interns, getAverageRating, getCompletionRate } from '../../data/mockData';
 import { MILESTONES } from '../../data/types';
 import type { Task, Feedback } from '../../data/types';
 import ProgressBar from '../../components/ProgressBar';
@@ -7,7 +7,7 @@ import Layout from '../../components/Layout';
 import { useState } from 'react';
 
 export default function InternDashboard() {
-  const { selectedInternId, setSelectedInternId, updateTaskStatus, addFeedback } = useApp();
+  const { selectedInternId, setSelectedInternId, updateTaskStatus, addFeedback, getInternTasks, getInternFeedbacks } = useApp();
   const intern = interns.find(i => i.id === selectedInternId);
   const [activeTab, setActiveTab] = useState<'roadmap' | 'tasks' | 'feedback'>('roadmap');
   const [newCheckin, setNewCheckin] = useState('');
@@ -28,8 +28,8 @@ export default function InternDashboard() {
     );
   }
 
-  const tasks = getTasksByIntern(intern.id);
-  const feedbacks = getFeedbacksByIntern(intern.id);
+  const tasks = getInternTasks(intern.id);
+  const feedbacks = getInternFeedbacks(intern.id);
   const completionRate = getCompletionRate(intern.id);
   const avgRating = getAverageRating(intern.id);
 
@@ -66,7 +66,7 @@ export default function InternDashboard() {
           <div className="text-xs text-gray-500 mt-1">任务完成率</div>
         </div>
         <div className="card text-center">
-          <div className="text-3xl font-bold text-amber-600">{avgRating || '-'}</div>
+          <div className="text-3xl font-bold text-amber-600">{avgRating > 0 ? avgRating : '-'}</div>
           <div className="text-xs text-gray-500 mt-1">评价均分</div>
         </div>
         <div className="card text-center">

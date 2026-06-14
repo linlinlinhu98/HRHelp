@@ -44,7 +44,7 @@ export default function ManagerDashboard() {
     <Layout title="📊 主管驾驶舱" subtitle="全景视图 · 投入产出 · 培养体系效能">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
         {[
-          { label: '正常率', value: `${Math.round(onTrack/20*100)}%`, sub: `${onTrack}/20人`, color: 'text-emerald-600' },
+          { label: '正常率', value: `${Math.round(onTrack/interns.length*100)}%`, sub: `${onTrack}/${interns.length}人`, color: 'text-emerald-600' },
           { label: '平均进度', value: `${avgProgress}%`, sub: '综合完成度', color: 'text-blue-600' },
           { label: '平均适岗分', value: String(avgFitScore), sub: '满分100', color: 'text-purple-600' },
           { label: '任务完成', value: `${totalTasksDone}/${totalTasks}`, sub: '完成/总计', color: 'text-amber-600' },
@@ -139,7 +139,7 @@ export default function ManagerDashboard() {
           <div className="space-y-3">
             {bottom3.map((intern, idx) => (
               <div key={intern.id} className="flex items-center gap-3 p-3 bg-red-50 rounded-xl">
-                <span className="text-2xl font-bold text-red-300">{20 - 2 + idx}</span>
+                <span className="text-2xl font-bold text-red-300">{interns.length - 2 + idx}</span>
                 <span className="text-2xl">{intern.avatar}</span>
                 <div className="flex-1">
                   <div className="font-medium text-gray-900 text-sm">{intern.name}</div>

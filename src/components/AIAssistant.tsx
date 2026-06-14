@@ -85,15 +85,21 @@ HR 正在查看全局数据。当前20名实习生中，${atRisk.length}人处�
             })),
           }),
         });
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({})) as { error?: { message?: string } };
+          const errMsg = errData?.error?.message || `HTTP ${resp.status}`;
+          throw new Error(errMsg);
+        }
         const data = await resp.json() as { content?: { text?: string }[] };
-        reply = data.content?.[0]?.text || '抱歉，AI暂不可用。';
+        reply = data.content?.[0]?.text ?? '抱歉，AI暂不可用。';
       } else {
         reply = generateFallbackResponse(userMsg, role, selectedInternId);
       }
 
       setMessages(prev => [...prev, { role: 'assistant', content: reply }]);
-    } catch {
-      setMessages(prev => [...prev, { role: 'assistant', content: '抱歉，连接失败。请稍后重试或配置 API Key 获得更佳体验。' }]);
+    } catch (e) {
+      const detail = e instanceof Error ? e.message : String(e);
+      setMessages(prev => [...prev, { role: 'assistant', content: `抱歉，请求失败：${detail}。请检查网络或 API Key 配置。` }]);
     } finally {
       setLoading(false);
     }

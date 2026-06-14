@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import { useApp } from '../../hooks/AppContext';
-import { interns, getTasksByIntern, getFeedbacksByIntern } from '../../data/mockData';
+import { interns, mentors } from '../../data/mockData';
 import type { Task, Feedback } from '../../data/types';
 import ProgressBar from '../../components/ProgressBar';
 import Layout from '../../components/Layout';
 
 export default function MentorDashboard() {
-  const { selectedInternId, setSelectedInternId, addFeedback } = useApp();
+  const { selectedInternId, setSelectedInternId, addFeedback, getInternTasks, getInternFeedbacks } = useApp();
   const [activeTab, setActiveTab] = useState<'overview' | 'assign' | 'evaluate'>('overview');
   const [evalForm, setEvalForm] = useState({ content: '', strengths: '', improvements: '', rating: 3 });
+  const [currentMentorId, setCurrentMentorId] = useState<string>(mentors[0].id);
 
-  const myMentees = interns;
+  const currentMentor = mentors.find(m => m.id === currentMentorId)!;
+  const myMentees = interns.filter(i => i.mentorId === currentMentorId);
   const selectedIntern = interns.find(i => i.id === selectedInternId);
-  const menteeTasks = selectedIntern ? getTasksByIntern(selectedIntern.id) : [];
-  const menteeFeedbacks = selectedIntern ? getFeedbacksByIntern(selectedIntern.id) : [];
+  const menteeTasks = selectedIntern ? getInternTasks(selectedIntern.id) : [];
+  const menteeFeedbacks = selectedIntern ? getInternFeedbacks(selectedIntern.id) : [];
 
   const statusCounts = {
     on_track: myMentees.filter(i => i.status === 'on_track').length,
@@ -39,7 +41,20 @@ export default function MentorDashboard() {
   };
 
   return (
-    <Layout title="👨‍🏫 导师工作台" subtitle="管理学员 · 分配任务 · 写评价">
+    <Layout title="👨‍🏫 导师工作台" subtitle={`${currentMentor.name} · ${currentMentor.title} · ${myMentees.length} 名学员`}>
+      {/* Mentor selector */}
+      <div className="flex items-center gap-2 mb-4">
+        <span className="text-sm text-gray-500">当前导师：</span>
+        <select
+          value={currentMentorId}
+          onChange={e => { setCurrentMentorId(e.target.value); setSelectedInternId(mentors.find(m => m.id === e.target.value)?.menteeIds[0] || null); }}
+          className="border border-gray-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-blue-300"
+        >
+          {mentors.map(m => (
+            <option key={m.id} value={m.id}>{m.name} — {m.title} ({m.menteeIds.length}学员)</option>
+          ))}
+        </select>
+      </div>
       <div className="grid grid-cols-3 gap-4 mb-6">
         <div className="card text-center border-l-4 border-l-emerald-400">
           <div className="text-3xl font-bold text-emerald-600">{statusCounts.on_track}</div>

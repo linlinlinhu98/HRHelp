@@ -137,7 +137,7 @@ export default function RecruiterDashboard() {
                   <div className="text-xs text-gray-500">任务完成率</div>
                 </div>
                 <div className="card text-center">
-                  <div className="text-2xl font-bold text-amber-600">{getAverageRating(selectedIntern.id) || '-'}</div>
+                  <div className="text-2xl font-bold text-amber-600">{(getAverageRating(selectedIntern.id) > 0 ? getAverageRating(selectedIntern.id) : '-')}</div>
                   <div className="text-xs text-gray-500">评价均分</div>
                 </div>
                 <div className="card text-center">

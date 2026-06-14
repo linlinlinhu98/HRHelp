@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { useApp } from '../../hooks/AppContext';
-import { interns, mentors, alerts, getActiveAlerts, getTasksByIntern } from '../../data/mockData';
+import { interns, mentors, getTasksByIntern } from '../../data/mockData';
 import type { Task } from '../../data/types';
 import ProgressBar from '../../components/ProgressBar';
 import Layout from '../../components/Layout';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
 
 export default function HRDashboard() {
-  const { resolveAlert } = useApp();
+  const { resolveAlert, alerts: contextAlerts } = useApp();
   const [selectedInternId, setSelectedInternId] = useState<string | null>(null);
   const [tab, setTab] = useState<'dashboard' | 'alerts' | 'reports'>('dashboard');
-  const activeAlerts = getActiveAlerts();
+  const activeAlerts = contextAlerts.filter(a => !a.resolved);
 
   const onTrackCount = interns.filter(i => i.status === 'on_track').length;
   const atRiskCount = interns.filter(i => i.status === 'at_risk').length;
@@ -34,14 +34,14 @@ export default function HRDashboard() {
   const mentorData = mentors.map(m => {
     const mentees = interns.filter(i => i.mentorId === m.id);
     const avgP = mentees.length ? Math.round(mentees.reduce((s, i) => s + i.overallProgress, 0) / mentees.length) : 0;
-    return { name: m.name, avgProgress: avgP, menteeCount: mentees.length, checkinRate: Math.round((m.completedCheckins / m.totalCheckins) * 100) };
+    return { name: m.name, avgProgress: avgP, menteeCount: mentees.length, checkinRate: m.totalCheckins === 0 ? 0 : Math.round((m.completedCheckins / m.totalCheckins) * 100) };
   });
 
   return (
     <Layout title="👩‍💼 HR 管理驾驶舱" subtitle="全局视角 · 预警管理 · 数据分析">
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
         {[
-          { label: '实习生总数', value: '20', color: 'text-blue-600', bg: 'bg-blue-50' },
+          { label: '实习生总数', value: String(interns.length), color: 'text-blue-600', bg: 'bg-blue-50' },
           { label: '正常进度', value: String(onTrackCount), color: 'text-emerald-600', bg: 'bg-emerald-50' },
           { label: '需关注', value: String(atRiskCount + behindCount), color: 'text-red-600', bg: 'bg-red-50' },
           { label: '平均进度', value: `${avgProgress}%`, color: 'text-purple-600', bg: 'bg-purple-50' },
@@ -130,7 +130,7 @@ export default function HRDashboard() {
                         </span>
                       </td>
                       <td className="py-3 px-2 text-center">
-                        {mentors.find(x => x.name === m.name)?.rating || '-'}
+                        {mentors.find(x => x.name === m.name)?.rating ?? '-'}
                       </td>
                     </tr>
                   ))}
@@ -178,10 +178,10 @@ export default function HRDashboard() {
 
       {tab === 'alerts' && (
         <div className="space-y-4">
-          {alerts.length === 0 ? (
+          {contextAlerts.length === 0 ? (
             <div className="card text-center text-emerald-600 py-8">✅ 无预警项，一切正常！</div>
           ) : (
-            alerts.map(alert => (
+            contextAlerts.map(alert => (
               <div key={alert.id} className={`card flex items-start justify-between ${alert.resolved ? 'opacity-50' : ''} border-l-4 ${alert.severity === 'high' ? 'border-l-red-500' : alert.severity === 'medium' ? 'border-l-amber-500' : 'border-l-blue-500'}`}>
                 <div className="flex items-start gap-3">
                   <span className="text-xl mt-0.5">

@@ -1,4 +1,5 @@
 import { AppProvider, useApp } from './hooks/AppContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import AIAssistant from './components/AIAssistant';
 import InternDashboard from './pages/Intern/InternDashboard';
 import MentorDashboard from './pages/Mentor/MentorDashboard';
@@ -28,8 +29,12 @@ function RoleRouter() {
 export default function App() {
   return (
     <AppProvider>
-      <RoleRouter />
-      <AIAssistant />
+      <ErrorBoundary>
+        <RoleRouter />
+      </ErrorBoundary>
+      <ErrorBoundary>
+        <AIAssistant />
+      </ErrorBoundary>
     </AppProvider>
   );
 }
